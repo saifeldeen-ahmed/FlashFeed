@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Feed - FlashFeed{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+    <!-- Sidebar Filters -->
+    <aside class="sidebar">
+        <div class="filter-card">
+            <h3><i class="fas fa-filter"></i> Filter By Category</h3>
+            <div class="filter-options">
+                <a href="{{ url_for('index', category='all') }}" 
+                   class="filter-btn {% if current_category == 'all' %}active{% endif %}">
+                    <i class="fas fa-globe"></i> All Posts
+                </a>
+                
+                {% for cat in categories %}
+                    <a href="{{ url_for('index', category=cat) }}" 
+                       class="filter-btn {% if current_category == cat %}active{% endif %}">
+                        {% if cat == 'Lecture Halls' %}
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        {% elif cat == 'Cafeteria' %}
+                            <i class="fas fa-utensils"></i>
+                        {% elif cat == 'Sports' %}
+                            <i class="fas fa-football-ball"></i>
+                        {% elif cat == 'Wi-Fi' %}
+                            <i class="fas fa-wifi"></i>
+                        {% elif cat == 'Transportation' %}
+                            <i class="fas fa-bus"></i>
+                        {% elif cat == 'Facilities' %}
+                            <i class="fas fa-building"></i>
+                        {% else %}
+                            <i class="fas fa-tag"></i>
+                        {% endif %}
+                        {{ cat }}
+                    </a>
+                {% endfor %}
+                
+                <a href="{{ url_for('index', category='all', sort='most_upvoted') }}" 
+                   class="filter-btn {% if request.args.get('sort') == 'most_upvoted' %}active{% endif %}">
+                    <i class="fas fa-fire"></i> Most Upvoted
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Feed -->
+    <div class="feed-main">
+        <div class="feed-header">
+            <h2>
+                <i class="fas fa-stream"></i>
+                {% if current_category == 'all' %}
+                    Campus Feedback Feed
+                {% else %}
+                    {{ current_category }} Feedback
+                {% endif %}
+            </h2>
+            <div class="feed-stats">
+                <span class="post-count">
+                    <i class="fas fa-file-alt"></i> {{ posts|length }} posts
+                </span>
+                <a href="{{ url_for('index', category=current_category) }}" class="btn-refresh">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </a>
+            </div>
+        </div>
+
+        <!-- Posts Container -->
+        <div class="posts-container">
+            {% if posts %}
+                {% for post in posts %}
+                    <article class="post-card" id="post-{{ post.post_id }}">
+                        <div class="post-header">
+                            <div class="post-meta">
+                                <span class="category-badge">{{ post.category }}</span>
+                                <span class="post-author">
+                                    <i class="fas fa-user-circle"></i> {{ post.username }}
+                                </span>
+                                <span class="post-time">
+                                    <i class="fas fa-clock"></i> {{ post.time_ago }}
+                                </span>
+                                
+                                {% if post.status == 'resolved' %}
+                                    <span class="status-badge status-resolved">
+                                        <i class="fas fa-check-circle"></i> Resolved
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="post-content">
+                            {{ post.content }}
+                        </div>
+                        
+                        <!-- Admin Responses -->
+                        {% if post.responses %}
+                            <div class="admin-responses">
+                                {% for response in post.responses %}
+                                    <div class="admin-response">
+                                        <div class="response-header">
+                                            <i class="fas fa-shield-alt"></i>
+                                            <strong>{{ response.admin_username }}</strong>
+                                            <span class="response-time">{{ response.timestamp }}</span>
+                                        </div>
+                                        <div class="response-content">
+                                            {{ response.content }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="post-footer">
+                            <div class="post-actions">
+                                <!-- Upvote Button -->
+                                {% if user %}
+                                    <a href="{{ url_for('upvote_post', post_id=post.post_id) }}" 
+                                       class="upvote-btn {% if post.upvoted %}upvoted{% endif %}">
+                                        <i class="fas fa-chevron-up"></i>
+                                        <span class="upvote-count">{{ post.upvote_count }}</span>
+                                    </a>
+                                {% else %}
+                                    <div class="upvote-btn disabled">
+                                        <i class="fas fa-chevron-up"></i>
+                                        <span class="upvote-count">{{ post.upvote_count }}</span>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Report Button -->
+                                {% if user and user.user_id != post.user_id %}
+                                    <a href="{{ url_for('report_post', post_id=post.post_id) }}" 
+                                       class="btn-report">
+                                        <i class="fas fa-flag"></i> Report
+                                    </a>
+                                {% endif %}
+                                
+                                <!-- Admin Actions -->
+                                {% if user and user.role == 'admin' %}
+                                    <div class="admin-actions">
+                                        <form method="POST" action="{{ url_for('respond_to_post', post_id=post.post_id) }}" class="admin-respond-form">
+                                            <input type="text" name="content" placeholder="Admin response..." required>
+                                            <button type="submit" class="btn-admin">
+                                                <i class="fas fa-reply"></i> Respond
+                                            </button>
+                                        </form>
+                                        
+                                        {% if post.status != 'resolved' %}
+                                            <form method="POST" action="{{ url_for('mark_resolved', post_id=post.post_id) }}" style="display: inline;">
+                                                <button type="submit" class="btn-resolve">
+                                                    <i class="fas fa-check"></i> Mark Resolved
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>No posts found</h3>
+                    <p>
+                        {% if current_category != 'all' %}
+                            No posts in {{ current_category }} yet.
+                        {% else %}
+                            No posts available yet.
+                        {% endif %}
+                    </p>
+                    {% if user %}
+                        <a href="{{ url_for('create_post') }}" class="btn-primary">
+                            <i class="fas fa-plus"></i> Be the first to post
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Login to post
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

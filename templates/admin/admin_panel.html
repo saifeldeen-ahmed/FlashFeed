@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - FlashFeed{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h2><i class="fas fa-shield-alt"></i> Admin Dashboard</h2>
+        <p>Manage reports, posts, and users</p>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #e74c3c;">
+                <i class="fas fa-flag"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ stats.open_reports }}</div>
+                <div class="stat-label">Open Reports</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #3498db;">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ stats.total_posts }}</div>
+                <div class="stat-label">Total Posts</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #2ecc71;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ stats.total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="admin-actions">
+        <h3><i class="fas fa-tasks"></i> Quick Actions</h3>
+        <div class="action-cards">
+            <a href="{{ url_for('admin_reports') }}" class="action-card">
+                <i class="fas fa-flag"></i>
+                <span>View Reports</span>
+                {% if stats.open_reports > 0 %}
+                    <span class="badge">{{ stats.open_reports }}</span>
+                {% endif %}
+            </a>
+            
+            <a href="{{ url_for('admin_users') }}" class="action-card">
+                <i class="fas fa-users"></i>
+                <span>Manage Users</span>
+            </a>
+            
+            <a href="{{ url_for('index') }}" class="action-card">
+                <i class="fas fa-stream"></i>
+                <span>View Feed</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

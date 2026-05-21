@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - FlashFeed{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-info">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-details">
+                <h2>{{ user.username }}</h2>
+                <p class="profile-email"><i class="fas fa-envelope"></i> {{ user.email }}</p>
+                <span class="profile-role">
+                    {% if user.role == 'admin' %}
+                        <i class="fas fa-shield-alt"></i> Administrator
+                    {% else %}
+                        <i class="fas fa-user"></i> User
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-value">{{ user_posts|length }}</div>
+                <div class="stat-label">Posts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ upvoted_posts|length }}</div>
+                <div class="stat-label">Upvotes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Posts -->
+    <div class="profile-section">
+        <h3><i class="fas fa-file-alt"></i> My Posts</h3>
+        
+        {% if user_posts %}
+            <div class="posts-grid">
+                {% for post in user_posts %}
+                    <div class="profile-post-card">
+                        <div class="post-header">
+                            <span class="category-badge">{{ post.category }}</span>
+                            <span class="post-time">{{ post.time_ago }}</span>
+                        </div>
+                        <div class="post-content">{{ post.content }}</div>
+                        <div class="post-footer">
+                            <span class="upvote-info">
+                                <i class="fas fa-chevron-up"></i> {{ post.upvote_count }} upvotes
+                            </span>
+                            {% if post.status == 'resolved' %}
+                                <span class="status-badge status-resolved">
+                                    <i class="fas fa-check-circle"></i> Resolved
+                                </span>
+                            {% elif post.status == 'removed' %}
+                                <span class="status-badge status-removed">
+                                    <i class="fas fa-times-circle"></i> Removed
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-section">
+                <i class="fas fa-inbox"></i>
+                <p>You haven't created any posts yet</p>
+                <a href="{{ url_for('create_post') }}" class="btn-primary">
+                    <i class="fas fa-plus"></i> Create Your First Post
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Upvoted Posts -->
+    <div class="profile-section">
+        <h3><i class="fas fa-thumbs-up"></i> Posts I've Upvoted</h3>
+        
+        {% if upvoted_posts %}
+            <div class="posts-grid">
+                {% for post in upvoted_posts %}
+                    <div class="profile-post-card">
+                        <div class="post-header">
+                            <span class="category-badge">{{ post.category }}</span>
+                            <span class="post-author">by {{ post.username }}</span>
+                        </div>
+                        <div class="post-content">{{ post.content }}</div>
+                        <div class="post-footer">
+                            <span class="upvote-info">
+                                <i class="fas fa-chevron-up"></i> {{ post.upvote_count }} upvotes
+                            </span>
+                            <span class="post-time">{{ post.time_ago }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-section">
+                <i class="fas fa-thumbs-up"></i>
+                <p>You haven't upvoted any posts yet</p>
+                <a href="{{ url_for('index') }}" class="btn-primary">
+                    <i class="fas fa-stream"></i> Browse Feed
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

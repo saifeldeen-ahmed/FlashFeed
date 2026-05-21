@@ -1,0 +1,6 @@
+Flask
+
+pytest
+pytest-Flask
+mysql-connector-python
+Werkzeug   

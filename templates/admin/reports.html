@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h2><i class="fas fa-flag"></i> Reported Posts</h2>
+        <p>Review and moderate reported content</p>
+    </div>
+    
+    <!-- Filter Tabs -->
+    <div class="report-tabs">
+        <a href="{{ url_for('admin_reports', status='open') }}" 
+           class="tab-btn {% if current_status == 'open' %}active{% endif %}">
+            <i class="fas fa-exclamation-circle"></i> Open Reports
+        </a>
+        <a href="{{ url_for('admin_reports', status='dismissed') }}" 
+           class="tab-btn {% if current_status == 'dismissed' %}active{% endif %}">
+            <i class="fas fa-check-circle"></i> Dismissed
+        </a>
+        <a href="{{ url_for('admin_reports', status='resolved') }}" 
+           class="tab-btn {% if current_status == 'resolved' %}active{% endif %}">
+            <i class="fas fa-flag-checkered"></i> Resolved
+        </a>
+    </div>
+    
+    <!-- Reports List -->
+    {% if reports %}
+        <div class="reports-container">
+            {% for report in reports %}
+                <div class="report-card">
+                    <div class="report-header">
+                        <span class="report-id">Report #{{ report.report_id }}</span>
+                        <span class="report-time">{{ report.time_ago }}</span>
+                    </div>
+                    
+                    <div class="report-content">
+                        <div class="report-info">
+                            <p><strong>Reason:</strong> {{ report.reason }}</p>
+                            {% if report.details %}
+                                <p><strong>Details:</strong> {{ report.details }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="reported-post">
+                            <div class="post-meta">
+                                <span class="category-badge">{{ report.category }}</span>
+                                <span>by {{ report.post_author }}</span>
+                            </div>
+                            <p class="post-content">{{ report.content }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if current_status == 'open' %}
+                        <div class="report-actions">
+                            <form method="POST" action="{{ url_for('dismiss_report', report_id=report.report_id) }}" style="display: inline;">
+                                <button type="submit" class="btn-approve">
+                                    <i class="fas fa-check"></i> Dismiss Report
+                                </button>
+                            </form>
+                            
+                            <form method="POST" action="{{ url_for('remove_reported_post', report_id=report.report_id) }}" style="display: inline;">
+                                <button type="submit" class="btn-remove">
+                                    <i class="fas fa-trash"></i> Remove Post
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h3>No {{ current_status }} reports</h3>
+            <p>
+                {% if current_status == 'open' %}
+                    Great! There are no pending reports to review.
+                {% else %}
+                    No reports with this status.
+                {% endif %}
+            </p>
+            <a href="{{ url_for('admin_panel') }}" class="btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
